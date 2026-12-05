@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import TabBar from '../../../components/TabBar';
 import { useContext } from 'react';
-import { ThemeContext } from '../../_layout'; // adjust path if needed
+import { ThemeContext } from '../../../utils/themeContext'; // adjust path if needed
 
 const TabsLayout = () => {
   const { isDark } = useContext(ThemeContext);
@@ -16,6 +16,11 @@ const TabsLayout = () => {
   const activeTint = isDark ? '#81c784' : '#000';
   const inactiveTint = isDark ? '#888' : '#888';
   const statusBarStyle = isDark ? 'light' : 'dark';
+
+//   ,
+// "sounds": [
+//   "./assets/notification.wav"
+// ]
 
   return (
     <View style={{ flex: 1, backgroundColor: bgColor }}>
@@ -64,7 +69,7 @@ const TabsLayout = () => {
         <Tabs.Screen
           name="allMeds"
           options={{
-            title: 'Medications',
+            title: 'Meds',
             tabBarIcon: ({ color, size }) => (
               <Ionicons name="medical-outline" size={size} color={color} />
             ),

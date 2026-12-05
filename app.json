@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "test",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "ios": {
       "supportsTablet": true
     },
@@ -19,8 +19,11 @@
       "edgeToEdgeEnabled": true,
       "permissions": [
         "android.permission.POST_NOTIFICATIONS",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.POST_NOTIFICATIONS",
         "android.permission.SCHEDULE_EXACT_ALARM"
-      ]
+      ],
+      "package": "com.subhradeep1708.RemindRx"
     },
     "web": {
       "bundler": "metro",
@@ -42,10 +45,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/icon.png",
-          "color": "#16a34a",
-          "sounds": [
-            "./assets/notification.wav"
-          ]
+          "color": "#16a34a"
         }
       ]
     ],

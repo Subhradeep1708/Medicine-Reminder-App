@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import CustomDrawerContent from '../../components/CustomDrawerContent';
 import { useContext } from 'react';
-import { ThemeContext } from '../_layout'; // global theme
+import { ThemeContext } from '../../utils/themeContext'; // global theme
 
 export default function DrawerLayout() {
     const { isDark } = useContext(ThemeContext); // global dark mode

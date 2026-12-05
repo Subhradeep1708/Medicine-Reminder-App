@@ -4,7 +4,7 @@ import { Text } from '@react-navigation/elements';
 import { COLORS } from '../constants/color';
 import { icons } from '../assets/icons';
 import { useContext } from 'react';
-import { ThemeContext } from '../app/_layout';  // your global ThemeContext
+import { ThemeContext } from '../utils/themeContext';  // your global ThemeContext
 
 const TabBar = ({ state, descriptors, navigation }) => {
     const { buildHref } = useLinkBuilder();

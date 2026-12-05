@@ -3,7 +3,7 @@ import { useContext } from 'react';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import CalenderComponent from '@/components/CalenderComponent';
-import { ThemeContext } from "../../_layout";// ensure correct path
+import { ThemeContext } from "../../../utils/themeContext";
 
 const Calendar = () => {
   const { isDark } = useContext(ThemeContext);
@@ -18,7 +18,7 @@ const Calendar = () => {
     <View style={{ flex: 1, backgroundColor: bgColor }}>
       {/* Header */}
       <View style={{ backgroundColor: headerBg, height: 98, borderBottomLeftRadius: 29, borderBottomRightRadius: 29 }}>
-        <View className="flex-row items-center mt-10 py-2 px-5">
+        <View className="flex-row items-center mt-10 py-2 px-2">
           <TouchableOpacity
             className="h-11 w-11 rounded-full items-center justify-center"
             style={{ backgroundColor: isDark ? '#2c2c2c' : '#ffffff' }}

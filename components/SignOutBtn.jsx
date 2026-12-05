@@ -2,7 +2,7 @@ import { useClerk } from '@clerk/clerk-expo';
 import * as Linking from 'expo-linking';
 import { Text, TouchableOpacity } from 'react-native';
 import { useContext } from 'react';
-import { ThemeContext } from '../app/_layout';  // your global theme
+import { ThemeContext } from '../utils/themeContext';  // your global theme
 
 export const SignOutButton = () => {
     const { signOut } = useClerk();

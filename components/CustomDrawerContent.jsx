@@ -8,7 +8,7 @@ import { COLORS } from '../constants/color';
 import { Image } from 'expo-image';
 import { Button } from 'react-native-paper';
 import { useContext } from 'react';
-import { ThemeContext } from '../app/_layout'; 
+import { ThemeContext } from '../utils/themeContext'; 
  // ✅ import context from Layout
 
 export default function CustomDrawerContent(props) {

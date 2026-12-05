@@ -2,7 +2,7 @@ import { TouchableOpacity } from "react-native";
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from 'expo-router';
 import { useContext } from 'react';
-import { ThemeContext } from '../app/_layout'; // import global ThemeContext
+import { ThemeContext } from '../utils/themeContext'; // import global ThemeContext
 
 const HamburgerButton = () => {
     const navigation = useNavigation();

@@ -1,7 +1,7 @@
 // Medicine Component Constants
 export const MEDICINE_CONSTANTS = {
   PROGRESS: {
-    DEFAULT_CURRENT_DOSES: 7,
+    DEFAULT_CURRENT_DOSES: 9,
     DEFAULT_TOTAL_DOSES: 10,
     ANIMATION_DURATION: 4000,
     RADIUS: 99,
@@ -29,7 +29,7 @@ export const THEME_COLORS = {
     inactive_stroke: '#e5ebe8',
     active_stroke: '#f1f1f1de',
     background: '#ffffff',
-    text: '#000000',
+    text: '#ffffff',
   },
   DARK: {
     inactive_stroke: '#555555',
