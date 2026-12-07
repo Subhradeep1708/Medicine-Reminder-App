@@ -1,6 +1,5 @@
-import { View, Pressable } from 'react-native';
-import { useLinkBuilder } from '@react-navigation/native';
-import { Text } from '@react-navigation/elements';
+import { View, Pressable, Text } from 'react-native';
+import { useLinkBuilder } from 'expo-router';
 import { COLORS } from '../constants/color';
 import { icons } from '../assets/icons';
 import { useContext } from 'react';

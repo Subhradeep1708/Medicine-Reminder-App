@@ -1,5 +1,5 @@
 // app/components/CustomDrawerContent.js
-import { DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
+import { DrawerContentScrollView, DrawerItem } from 'expo-router/drawer';
 import { View, Text } from 'react-native';
 import { useAuth, useUser } from '@clerk/clerk-expo';
 import { Ionicons } from '@expo/vector-icons';
