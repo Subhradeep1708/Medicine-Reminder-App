@@ -2,7 +2,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import React, { useContext } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import PropTypes from 'prop-types';
-import { ThemeContext } from '../app/_layout'; // import global ThemeContext
+import { ThemeContext } from '../utils/themeContext'; // import global ThemeContext
 
 /**
  * MedicineComponent - Displays individual medicine information with take/taken functionality

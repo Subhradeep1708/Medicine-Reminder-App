@@ -1,5 +1,5 @@
 // app/components/CustomDrawerContent.js
-import { DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
+import { DrawerContentScrollView, DrawerItem } from 'expo-router/drawer';
 import { View, Text } from 'react-native';
 import { useAuth, useUser } from '@clerk/clerk-expo';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,7 +8,7 @@ import { COLORS } from '../constants/color';
 import { Image } from 'expo-image';
 import { Button } from 'react-native-paper';
 import { useContext } from 'react';
-import { ThemeContext } from '../app/_layout'; 
+import { ThemeContext } from '../utils/themeContext'; 
  // ✅ import context from Layout
 
 export default function CustomDrawerContent(props) {

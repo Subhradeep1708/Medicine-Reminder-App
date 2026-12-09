@@ -10,7 +10,7 @@ import { useNavigation } from 'expo-router';
 import DrawerButton from "@/components/DrawerButton";
 import useMedicineStore from "@/store/medicineStore";
 import { useContext, useState } from "react";
-import { ThemeContext } from "../../_layout"; // make sure path is correct
+import { ThemeContext } from "../../../utils/themeContext"; // make sure path is correct
 import NotificationModal from "@/components/NotificationModal";
 
 const Home = () => {
@@ -21,7 +21,7 @@ const Home = () => {
   const medicines = useMedicineStore((state) => state.medicines);
   const toggleTaken = useMedicineStore((state) => state.toggleTaken);
   const notifications = useMedicineStore((state) => state.notifications);
-  
+
   const [notificationModalVisible, setNotificationModalVisible] = useState(false);
 
   // Count unread notifications
@@ -44,12 +44,12 @@ const Home = () => {
 
       {/* Top Circular Progress Bar */}
       <View className="flex-1 items-center p-2 rounded-b-[37] pt-6" style={{ backgroundColor: topSectionBg }}>
-        <View className=" w-full flex-row justify-between p-4 " >
+        <View className=" w-full flex-row items-center justify-between p-4 " >
           <DrawerButton />
           <Text className="font-spaceBold text-2xl" style={{ color: "#fff" }}>Daily Progress</Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={() => setNotificationModalVisible(true)}
-            className="rounded-lg" 
+            className="rounded-lg"
             style={{
               backgroundColor: 'rgba(255, 255, 255, 0.3)',
               padding: 5,
@@ -83,9 +83,9 @@ const Home = () => {
       </View>
 
       {/* Notification Modal */}
-      <NotificationModal 
-        visible={notificationModalVisible} 
-        onClose={() => setNotificationModalVisible(false)} 
+      <NotificationModal
+        visible={notificationModalVisible}
+        onClose={() => setNotificationModalVisible(false)}
       />
 
       {/* Quick Action Section */}
@@ -99,7 +99,7 @@ const Home = () => {
         <QuickActionCard
           iconName={'add-circle-outline'}
           text={`Add\nMedication`}
-          route={'/(drawer)/addmedication'}
+          route={'/(drawer)/addMedication'}
           iconBg="bg-blue-500"
           darkMode={isDark} // pass dark mode prop
         />
@@ -130,15 +130,15 @@ const Home = () => {
       </Text>
 
       {medicines.length > 0 && medicines.slice().reverse().map((med) =>
-        (<MedicineComponent
-          key={med.id}
-          name={med.name}
-          dose={med.dose}
-          time={med.time.join(' & ')}
-          isTaken={med.isTaken}
-          onToggle={() => toggleTaken(med.id)}
-          darkMode={isDark} // pass dark mode prop
-        />)
+      (<MedicineComponent
+        key={med.id}
+        name={med.name}
+        dose={med.dose}
+        time={med.time.join(' & ')}
+        isTaken={med.isTaken}
+        onToggle={() => toggleTaken(med.id)}
+        darkMode={isDark} // pass dark mode prop
+      />)
       )}
 
     </ScrollView>

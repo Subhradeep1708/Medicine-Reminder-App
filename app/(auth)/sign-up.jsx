@@ -144,7 +144,7 @@ export default function SignUpScreen() {
                                 style={loading && { opacity: 0.7, backgroundColor: COLORS.textLight }}
                             >
                                 <Text className="font-spaceSemiBold text-white text-xl items-center">
-                                    {0 ? "Verifying..." : "Verify"}
+                                    {loading ? "Verifying..." : "Verify"}
                                 </Text>
                             </Button>
 

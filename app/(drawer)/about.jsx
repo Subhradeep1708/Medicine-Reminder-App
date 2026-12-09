@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { ThemeContext } from '../_layout';
+import { ThemeContext } from '../../utils/themeContext';
 
 const About = () => {
   const { isDark } = useContext(ThemeContext);

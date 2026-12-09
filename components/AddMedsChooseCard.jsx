@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { useState, useContext } from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
-import { ThemeContext } from '../app/_layout' // import global theme
+import { ThemeContext } from '../utils/themeContext' // import global theme
 
 const AddMedsCard = ({ icon, text, selected, onPress }) => {
     const { isDark } = useContext(ThemeContext); // use global dark mode

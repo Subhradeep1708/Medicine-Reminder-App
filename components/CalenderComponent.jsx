@@ -1,10 +1,10 @@
 import { Calendar } from "react-native-calendars";
 import { View, Text, ScrollView, Dimensions } from 'react-native';
 import { useState, useContext, useMemo } from "react";
-import { ThemeContext } from '../app/_layout';
+import { ThemeContext } from '../utils/themeContext';
 import useMedicineStore from '@/store/medicineStore';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-
+import {getMedicineColor} from '../utils/calendarHelpers';
 const CalendarComponent = () => {
   const [selected, setSelected] = useState('');
   const { isDark } = useContext(ThemeContext);
@@ -120,19 +120,19 @@ const CalendarComponent = () => {
   }, [selected, medicines]);
 
   // Generate distinct colors for different medications
-  const getMedicineColor = (index) => {
-    const colors = [
-      '#16a34a33', // green
-      '#3b82f633', // blue
-      '#8b5cf633', // purple
-      '#f59e0b33', // amber
-      '#ef444433', // red
-      '#ec489933', // pink
-      '#14b8a633', // teal
-      '#f97316cc', // orange
-    ];
-    return colors[index % colors.length];
-  };
+  // const getMedicineColor = (index) => {
+  //   const colors = [
+  //     '#16a34a33', // green
+  //     '#3b82f633', // blue
+  //     '#8b5cf633', // purple
+  //     '#f59e0b33', // amber
+  //     '#ef444433', // red
+  //     '#ec489933', // pink
+  //     '#14b8a633', // teal
+  //     '#f97316cc', // orange
+  //   ];
+  //   return colors[index % colors.length];
+  // };
 
   const lightTheme = {
     backgroundColor: '#ffffff',

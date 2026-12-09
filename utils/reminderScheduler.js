@@ -24,7 +24,7 @@ export async function scheduleReminder(reminderTime) {
       title: 'Medicine Reminder 💊',
       body: 'It’s time to take your medicine!',
     },
-    trigger: { seconds: trigger / 1000 },
+    trigger: { type: 'timeInterval', seconds: trigger / 1000 },
   });
 
   return { status: 'scheduled' };

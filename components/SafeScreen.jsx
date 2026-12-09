@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import React, { useContext } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ThemeContext } from '../app/_layout';// your global theme
+import { ThemeContext } from '../utils/themeContext';
 
 const SafeScreen = ({ children }) => {
     const insets = useSafeAreaInsets();

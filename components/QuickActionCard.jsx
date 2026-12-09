@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useContext } from 'react';
-import { ThemeContext } from '../app/_layout';// import your ThemeContext
+import { ThemeContext } from '../utils/themeContext';// import your ThemeContext
 
 const QuickActionCard = ({ iconName, text, route, iconBg = "bg-red-400" }) => {
     const { isDark } = useContext(ThemeContext);

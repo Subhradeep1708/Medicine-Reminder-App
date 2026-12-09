@@ -8,12 +8,12 @@ import { ClerkProvider } from "@clerk/clerk-expo";
 import { tokenCache } from "@clerk/clerk-expo/token-cache";
 import { PaperProvider, MD3LightTheme, MD3DarkTheme } from "react-native-paper";
 import { requestNotificationPermissions, setupNotificationListeners, removeNotificationListeners } from "../utils/notificationManager";
-
+import { ThemeContext } from '../utils/themeContext'
 // ✅ ThemeContext to share dark/light mode across the app
-export const ThemeContext = createContext({
-  isDark: false,
-  toggleTheme: () => {},
-});
+// export const ThemeContext = createContext({
+//   isDark: false,
+//   toggleTheme: () => {},
+// });
 
 export default function RootLayout() {
   // Load custom fonts
@@ -39,7 +39,7 @@ export default function RootLayout() {
     const initializeNotifications = async () => {
       // Request permissions
       const hasPermission = await requestNotificationPermissions();
-      
+
       if (hasPermission) {
         // Setup listeners
         subscriptions = setupNotificationListeners();
@@ -68,8 +68,8 @@ export default function RootLayout() {
   return (
     <ThemeContext.Provider value={{ isDark, toggleTheme }}>
       <PaperProvider theme={theme}>
-        
-        <ClerkProvider 
+
+        <ClerkProvider
           publishableKey={process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY}
           tokenCache={tokenCache}
         >

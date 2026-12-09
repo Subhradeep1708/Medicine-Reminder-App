@@ -1,7 +1,7 @@
 import { ScrollView, Text, View, TouchableOpacity, StyleSheet, StatusBar, Linking, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useContext, useState } from 'react';
-import { ThemeContext } from '../_layout';
+import { ThemeContext } from '../../utils/themeContext';
 import { router } from 'expo-router'; // Import the router object
 
 const faqData = [

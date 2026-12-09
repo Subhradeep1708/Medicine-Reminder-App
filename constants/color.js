@@ -6,7 +6,7 @@ const coffeeTheme = {
     white: "#FFFFFF",
     textLight: "#9A8478",
     card: "#FFFFFF",
-    shadow: "#000000",
+    boxShadow: "#000000",
 };
 
 const forestTheme = {
@@ -17,7 +17,7 @@ const forestTheme = {
     white: "#FFFFFF",
     textLight: "#66BB6A",
     card: "#FFFFFF",
-    shadow: "#000000",
+    boxShadow: "#000000",
 };
 
 const purpleTheme = {
@@ -28,7 +28,7 @@ const purpleTheme = {
     white: "#FFFFFF",
     textLight: "#BA68C8",
     card: "#FFFFFF",
-    shadow: "#000000",
+    boxShadow: "#000000",
 };
 
 const oceanTheme = {
@@ -39,7 +39,7 @@ const oceanTheme = {
     white: "#FFFFFF",
     textLight: "#4FC3F7",
     card: "#FFFFFF",
-    shadow: "#000000",
+    boxShadow: "#000000",
 };
 
 const sunsetTheme = {
@@ -50,7 +50,7 @@ const sunsetTheme = {
     white: "#FFFFFF",
     textLight: "#FFA494",
     card: "#FFFFFF",
-    shadow: "#000000",
+    boxShadow: "#000000",
 };
 
 const mintTheme = {
@@ -61,7 +61,7 @@ const mintTheme = {
     white: "#FFFFFF",
     textLight: "#66D9D9",
     card: "#FFFFFF",
-    shadow: "#000000",
+    boxShadow: "#000000",
 };
 
 const midnightTheme = {
@@ -72,7 +72,7 @@ const midnightTheme = {
     white: "#FFFFFF",
     textLight: "#7F8C8D",
     card: "#FFFFFF",
-    shadow: "#000000",
+    boxShadow: "#000000",
 };
 
 const roseGoldTheme = {
@@ -83,7 +83,7 @@ const roseGoldTheme = {
     white: "#FFFFFF",
     textLight: "#C9A9A6",
     card: "#FFFFFF",
-    shadow: "#000000",
+    boxShadow: "#000000",
 };
 
 export const THEMES = {

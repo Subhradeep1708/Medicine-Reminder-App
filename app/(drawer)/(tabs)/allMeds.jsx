@@ -3,7 +3,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import useMedicineStore from "@/store/medicineStore";
 import MedicineComponent from '../../../components/MedicineComponent';
-import { ThemeContext } from '../../_layout'; // adjust path if needed
+import { ThemeContext } from '../../../utils/themeContext'; // adjust path if needed
 import { useContext } from 'react';
 
 const AllMeds = () => {
