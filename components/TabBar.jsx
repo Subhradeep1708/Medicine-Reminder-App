@@ -1,12 +1,10 @@
 import { View, Pressable, Text } from 'react-native';
-import { useLinkBuilder } from 'expo-router';
 import { COLORS } from '../constants/color';
 import { icons } from '../assets/icons';
 import { useContext } from 'react';
 import { ThemeContext } from '../utils/themeContext';  // your global ThemeContext
 
-const TabBar = ({ state, descriptors, navigation }) => {
-    const { buildHref } = useLinkBuilder();
+const TabBar = ({ state, descriptors, emitter, navigateToTab, navigation }) => {
     const { isDark } = useContext(ThemeContext); // get dark mode from RootLayout
 
     // Dynamic colors based on theme
@@ -31,19 +29,23 @@ const TabBar = ({ state, descriptors, navigation }) => {
                 const isFocused = state.index === index;
 
                 const onPress = () => {
-                    const event = navigation.emit({
+                    const event = (emitter ?? navigation)?.emit({
                         type: 'tabPress',
                         target: route.key,
                         canPreventDefault: true,
                     });
 
-                    if (!isFocused && !event.defaultPrevented) {
-                        navigation.navigate(route.name, route.params);
+                    if (!isFocused && !event?.defaultPrevented) {
+                        if (navigateToTab) {
+                            navigateToTab(route.key);
+                        } else {
+                            navigation?.navigate(route.name, route.params);
+                        }
                     }
                 };
 
                 const onLongPress = () => {
-                    navigation.emit({
+                    (emitter ?? navigation)?.emit({
                         type: 'tabLongPress',
                         target: route.key,
                     });
@@ -53,7 +55,6 @@ const TabBar = ({ state, descriptors, navigation }) => {
                     <Pressable
                         key={route.key}
                         android_ripple={null}
-                        href={buildHref(route.name, route.params)}
                         accessibilityState={isFocused ? { selected: true } : {}}
                         accessibilityLabel={options.tabBarAccessibilityLabel}
                         testID={options.tabBarButtonTestID}

@@ -23,6 +23,7 @@ export async function sendTestNotification() {
         sound: 'default',
       },
       trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: 2,
       },
     });

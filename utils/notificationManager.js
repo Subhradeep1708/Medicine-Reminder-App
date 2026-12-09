@@ -1,5 +1,9 @@
 // utils/notificationManager.js
 import * as Notifications from 'expo-notifications';
+import {
+  AndroidImportance,
+  AndroidNotificationVisibility,
+} from 'expo-notifications';
 import { Platform, Alert } from 'react-native';
 import useMedicineStore from '@/store/medicineStore';
 import { nanoid } from 'nanoid/non-secure';
@@ -7,7 +11,8 @@ import { nanoid } from 'nanoid/non-secure';
 // Configure notification handler
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
     shouldPlaySound: true,
     shouldSetBadge: true,
     priority: Notifications.AndroidNotificationPriority.MAX,
@@ -17,9 +22,91 @@ Notifications.setNotificationHandler({
 /**
  * Request notification permissions with retry logic
  */
+// export async function requestNotificationPermissions() {
+//   try {
+//     const { status: existingStatus } = await Notifications.getPermissionsAsync();
+//     let finalStatus = existingStatus;
+
+//     if (existingStatus !== 'granted') {
+//       const { status } = await Notifications.requestPermissionsAsync();
+//       finalStatus = status;
+//     }
+
+//     if (finalStatus !== 'granted') {
+//       console.warn('Notification permission not granted');
+      
+//       // Show user-friendly alert
+//       if (Platform.OS === 'android') {
+//         Alert.alert(
+//           'Permission Required',
+//           'Please enable notifications in your device settings to receive medication reminders.',
+//           [
+//             { text: 'Later', style: 'cancel' },
+//             { text: 'Settings', onPress: () => Notifications.openSettingsAsync?.() }
+//           ]
+//         );
+//       }
+      
+//       return false;
+//     }
+
+//     if (Platform.OS === 'android') {
+//       try {
+//         await Notifications.setNotificationChannelAsync('medicine-reminders', {
+//           name: 'Medicine Reminders',
+//           importance: Notifications.AndroidImportance.MAX,
+//           vibrationPattern: [0, 250, 250, 250],
+//           lightColor: '#16a34a',
+//           sound: 'default',
+//           enableVibrate: true,
+//           enableLights: true,
+//           lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+//         });
+//       } catch (channelError) {
+//         console.error('Error setting notification channel:', channelError);
+//         // Continue anyway as this is not critical
+//       }
+//     }
+
+//     return true;
+//   } catch (error) {
+//     console.error('Error requesting notification permissions:', error);
+//     return false;
+//   }
+// }
+
+
+
 export async function requestNotificationPermissions() {
+  if (Platform.OS === 'web') {
+    return false;
+  }
+
   try {
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    // Configure Android notification channel first
+    // if (Platform.OS === 'android') {
+    //   await Notifications.setNotificationChannelAsync('medicine-reminders', {
+    //     name: 'Medicine Reminders',
+    //     importance: AndroidImportance.MAX,
+    //     vibrationPattern: [0, 250, 250, 250],
+    //     lightColor: '#16a34a',
+    //     sound: 'default',
+    //     lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
+    //   });
+    // }
+    if (Platform.OS === 'android') {
+      try {
+        await Notifications.setNotificationChannelAsync('medicine-reminders', {
+          name: 'Medicine Reminders',
+          importance: AndroidImportance.MAX,
+        });
+      } catch (error) {
+        console.warn('Notification channel creation failed (expected in some Expo Go Android builds):', error);
+      }
+    }
+    const { status: existingStatus } =
+      await Notifications.getPermissionsAsync();
+
     let finalStatus = existingStatus;
 
     if (existingStatus !== 'granted') {
@@ -29,38 +116,28 @@ export async function requestNotificationPermissions() {
 
     if (finalStatus !== 'granted') {
       console.warn('Notification permission not granted');
-      
-      // Show user-friendly alert
+
       if (Platform.OS === 'android') {
         Alert.alert(
           'Permission Required',
           'Please enable notifications in your device settings to receive medication reminders.',
           [
             { text: 'Later', style: 'cancel' },
-            { text: 'Settings', onPress: () => Notifications.openSettingsAsync?.() }
+            {
+              text: 'Settings',
+              onPress: () => {
+                // Let the user enable notifications through device settings.
+                Alert.alert(
+                  'Enable Notifications',
+                  'Please open your device settings and enable notifications for this app.'
+                );
+              },
+            },
           ]
         );
       }
-      
-      return false;
-    }
 
-    if (Platform.OS === 'android') {
-      try {
-        await Notifications.setNotificationChannelAsync('medicine-reminders', {
-          name: 'Medicine Reminders',
-          importance: Notifications.AndroidImportance.MAX,
-          vibrationPattern: [0, 250, 250, 250],
-          lightColor: '#16a34a',
-          sound: 'default',
-          enableVibrate: true,
-          enableLights: true,
-          lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-        });
-      } catch (channelError) {
-        console.error('Error setting notification channel:', channelError);
-        // Continue anyway as this is not critical
-      }
+      return false;
     }
 
     return true;
@@ -129,7 +206,9 @@ export async function scheduleMedicineNotifications(medicine) {
               priority: Notifications.AndroidNotificationPriority.HIGH,
             },
             trigger: {
-              seconds: Math.floor(trigger / 1000),
+              type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+              seconds: Math.max(1, Math.floor(trigger / 1000)),
+              ...(Platform.OS === 'android' ? { channelId: 'medicine-reminders' } : {}),
             },
           });
 
