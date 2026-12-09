@@ -9,7 +9,11 @@ const QuickActionCard = ({ iconName, text, route, iconBg = "bg-red-400" }) => {
 
     return (
         <TouchableOpacity
-            onPress={() => router.push(route)}
+            onPress={() => {
+                if (route) {
+                    router.push(route);
+                }
+            }}
             activeOpacity={0.6}
             className={`px-4 rounded-2xl mx-2 py-4 ${isDark ? 'bg-gray-800' : 'bg-white'}`}
         >

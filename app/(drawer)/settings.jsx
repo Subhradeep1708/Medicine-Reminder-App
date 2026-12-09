@@ -347,7 +347,7 @@ const SettingsScreen = () => {
                     icon="help-circle-outline"
                     title="Help & Support"
                     subtitle="Get help using the app"
-                    onPress={() => router.navigate('Help')} // Changed from navigation.navigate('Help')
+                    onPress={() => router.navigate('/help')}
                     rightComponent={
                         <Ionicons name="chevron-forward" size={20} color="#999" />
                     }
@@ -357,7 +357,7 @@ const SettingsScreen = () => {
                     icon="information-circle-outline"
                     title="About RemindRx"
                     subtitle="Version 1.0.0"
-                    onPress={() => router.navigate('About')} // Changed from navigation.navigate('About')
+                    onPress={() => router.navigate('/about')}
                     rightComponent={
                         <Ionicons name="chevron-forward" size={20} color="#999" />
                     }

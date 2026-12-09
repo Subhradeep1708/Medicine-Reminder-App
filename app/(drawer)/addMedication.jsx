@@ -200,7 +200,7 @@ const MedicationScreen = () => {
                     {/* How Often Section */}
                     <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 22, color: textColor, padding: 16 }}>How Often?</Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginHorizontal: 16, marginVertical: 8 }}>
-                        {howOftenOptions.map(({ text, icon }, index) => (
+                        {/* {howOftenOptions.map(({ text, icon }, index) => (
                             <AddMedsCard
                                 key={index}
                                 icon={icon}
@@ -208,7 +208,8 @@ const MedicationScreen = () => {
                                 selected={selectedTimes === text}
                                 onPress={() => setSelectedTimes(text)}
                             />
-                        ))}
+                        ))} */}
+                        <Text>Test medication options</Text>
                     </View>
 
                     {/* Date Section */}

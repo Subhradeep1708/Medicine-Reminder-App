@@ -22,7 +22,7 @@ export default function CustomDrawerContent(props) {
     router.replace('/(auth)/sign-in');
   };
 
-  const activeRoute = props.state.routeNames[props.state.index];
+  const activeRoute = props.state.routes?.[props.state.index]?.name;
   const isActive = (routeName) => routeName === activeRoute;
 
   // Dynamic colors

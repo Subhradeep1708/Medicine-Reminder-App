@@ -113,7 +113,7 @@ const Home = () => {
         <QuickActionCard
           iconName={'time-outline'}
           text={'Log\nHistory'}
-          route={'/(drawer)/allMeds'}
+          route={'/(tabs)/allMeds'}
           iconBg="bg-cyan-600"
           darkMode={isDark}
         />
