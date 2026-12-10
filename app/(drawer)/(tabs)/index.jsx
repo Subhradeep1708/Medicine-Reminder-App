@@ -33,6 +33,9 @@ const Home = () => {
   const cardBgColor = isDark ? "#1e1e1e" : "#f0f0f0";
   const topSectionBg = isDark ? "#1f451f" : "#16a34a"; // dark green variant
 
+  const totalDoses = medicines.length;
+  const currentDoses = medicines.filter((med) => med.isTaken).length;
+
   return (
     <ScrollView
       style={{
@@ -79,7 +82,10 @@ const Home = () => {
             )}
           </TouchableOpacity>
         </View>
-        <CircularProgressBar />
+        <CircularProgressBar
+          currentDoses={currentDoses}
+          totalDoses={totalDoses}
+        />
       </View>
 
       {/* Notification Modal */}

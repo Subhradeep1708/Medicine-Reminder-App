@@ -79,16 +79,16 @@ const MedicationScreen = () => {
             try {
                 const notificationIds = await scheduleMedicineNotifications(newMedicine);
                 newMedicine.notificationIds = notificationIds;
-                
+
                 if (notificationIds.length > 0) {
                     Alert.alert(
-                        "Success", 
+                        "Success",
                         `Medication added! ${notificationIds.length} reminder(s) scheduled.`,
                         [{ text: "OK" }]
                     );
                 } else {
                     Alert.alert(
-                        "Success", 
+                        "Success",
                         "Medication added, but no reminders were scheduled (check if times are in the future).",
                         [{ text: "OK" }]
                     );
@@ -96,7 +96,7 @@ const MedicationScreen = () => {
             } catch (error) {
                 console.error("Error scheduling notifications:", error);
                 Alert.alert(
-                    "Partial Success", 
+                    "Partial Success",
                     "Medication added, but there was an error scheduling reminders.",
                     [{ text: "OK" }]
                 );
@@ -116,7 +116,7 @@ const MedicationScreen = () => {
             mode: 'date',
             is24Hour: true,
             display: 'calendar',
-            onChange: (event, date) => {
+            onValueChange: (event, date) => {
                 if (date) setStartDate(date);
             },
         });
@@ -128,10 +128,13 @@ const MedicationScreen = () => {
             mode: 'time',
             is24Hour: false,
             display: 'clock',
-            onChange: (event, selectedTime) => {
+            onValueChange: (event, selectedTime) => {
                 if (selectedTime instanceof Date) {
                     setTime(prev => {
-                        const exists = prev.find(t => t.getHours() === selectedTime.getHours() && t.getMinutes() === selectedTime.getMinutes());
+                        const exists = prev.find(t =>
+                            t.getHours() === selectedTime.getHours() &&
+                            t.getMinutes() === selectedTime.getMinutes()
+                        );
                         if (!exists) return [...prev, selectedTime];
                         return prev;
                     });
@@ -200,7 +203,7 @@ const MedicationScreen = () => {
                     {/* How Often Section */}
                     <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 22, color: textColor, padding: 16 }}>How Often?</Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginHorizontal: 16, marginVertical: 8 }}>
-                        {/* {howOftenOptions.map(({ text, icon }, index) => (
+                        {howOftenOptions.map(({ text, icon }, index) => (
                             <AddMedsCard
                                 key={index}
                                 icon={icon}
@@ -208,8 +211,8 @@ const MedicationScreen = () => {
                                 selected={selectedTimes === text}
                                 onPress={() => setSelectedTimes(text)}
                             />
-                        ))} */}
-                        <Text>Test medication options</Text>
+                        ))}
+                        {/* <Text>Test medication options</Text> */}
                     </View>
 
                     {/* Date Section */}
