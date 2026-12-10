@@ -1,15 +1,15 @@
 // app/components/CustomDrawerContent.js
 import { DrawerContentScrollView, DrawerItem } from 'expo-router/drawer';
 import { View, Text } from 'react-native';
-import { useAuth, useUser } from '@clerk/clerk-expo';
+import { useAuth, useUser } from '@clerk/expo';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { COLORS } from '../constants/color';
 import { Image } from 'expo-image';
 import { Button } from 'react-native-paper';
 import { useContext } from 'react';
-import { ThemeContext } from '../utils/themeContext'; 
- // ✅ import context from Layout
+import { ThemeContext } from '../utils/themeContext';
+// ✅ import context from Layout
 
 export default function CustomDrawerContent(props) {
   const { isDark, toggleTheme } = useContext(ThemeContext); // ✅ consume context

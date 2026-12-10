@@ -4,8 +4,8 @@ import { useEffect, useState, createContext } from "react";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import SafeScreen from "../components/SafeScreen";
-import { ClerkProvider } from "@clerk/clerk-expo";
-import { tokenCache } from "@clerk/clerk-expo/token-cache";
+import { ClerkProvider } from "@clerk/expo";
+import { tokenCache } from "@clerk/expo/token-cache";
 import { PaperProvider, MD3LightTheme, MD3DarkTheme } from "react-native-paper";
 import { requestNotificationPermissions, setupNotificationListeners, removeNotificationListeners } from "../utils/notificationManager";
 import { ThemeContext } from '../utils/themeContext'

@@ -1,4 +1,4 @@
-import { useSignIn, useOAuth } from '@clerk/clerk-expo'
+import { useSignIn } from '@clerk/expo/legacy';
 import { useRouter } from 'expo-router'
 import { Text, TextInput, TouchableOpacity, View, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native'
 import React from 'react'
@@ -7,13 +7,15 @@ import { COLORS } from "@/constants/color";
 import { Ionicons } from '@expo/vector-icons'
 import { Button } from 'react-native-paper';
 import * as WebBrowser from 'expo-web-browser'
+import { useSSO } from '@clerk/expo';
+import * as AuthSession from 'expo-auth-session';
 
 // Complete the OAuth flow
 WebBrowser.maybeCompleteAuthSession()
 
 export default function SignInScreen() {
   const { signIn, setActive, isLoaded } = useSignIn()
-  const { startOAuthFlow } = useOAuth({ strategy: 'oauth_google' })
+  const { startSSOFlow } = useSSO()
   const router = useRouter()
 
   const [emailAddress, setEmailAddress] = React.useState('')
@@ -38,6 +40,7 @@ export default function SignInScreen() {
       })
       if (signInAttempt.status === 'complete') {
         await setActive({ session: signInAttempt.createdSessionId })
+        router.replace('/')
       } else {
         console.error(JSON.stringify(signInAttempt, null, 2))
       }
@@ -49,23 +52,57 @@ export default function SignInScreen() {
   }
 
   // Handle Google OAuth sign-in
+  // const onGoogleSignIn = React.useCallback(async () => {
+  //   try {
+  //     setLoading(true)
+  //     const { createdSessionId, setActive } = await startOAuthFlow()
+
+  //     if (createdSessionId) {
+  //       setActive({ session: createdSessionId })
+  //     } else {
+  //       // Use signIn or signUp for next steps such as MFA
+  //     }
+  //   } catch (err) {
+  //     console.error('OAuth error', err)
+  //     Alert.alert('Sign in failed', 'Please try again')
+  //   } finally {
+  //     setLoading(false)
+  //   }
+  // }, [startOAuthFlow])
+
   const onGoogleSignIn = React.useCallback(async () => {
     try {
-      setLoading(true)
-      const { createdSessionId, setActive } = await startOAuthFlow()
+      setLoading(true);
 
-      if (createdSessionId) {
-        setActive({ session: createdSessionId })
+      const redirectUrl = AuthSession.makeRedirectUri({
+        scheme: 'test',
+        path: 'sso-callback',
+      });
+
+      console.log('Clerk SSO redirect URL:', redirectUrl);
+
+      const { createdSessionId, setActive, signIn, signUp } =
+        await startSSOFlow({
+          strategy: 'oauth_google',
+          redirectUrl,
+        });
+
+      if (createdSessionId && setActive) {
+        await setActive({ session: createdSessionId });
+        router.replace('/');
       } else {
-        // Use signIn or signUp for next steps such as MFA
+        console.log('Additional SSO steps required:', {
+          signInStatus: signIn?.status,
+          signUpStatus: signUp?.status,
+        });
       }
     } catch (err) {
-      console.error('OAuth error', err)
-      Alert.alert('Sign in failed', 'Please try again')
+      console.error('Google sign-in error:', err);
+      Alert.alert('Sign in failed', 'Please try again');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [startOAuthFlow])
+  }, [startSSOFlow, router]);
 
   return (
     <View className="flex-1 pt-8 " style={{ backgroundColor: COLORS.background }}>
@@ -150,7 +187,7 @@ export default function SignInScreen() {
                 onPress={onGoogleSignIn}
                 disabled={loading}
                 className="flex-row items-center justify-center border-2 rounded-3xl p-4 mb-4"
-                style={{ 
+                style={{
                   borderColor: COLORS.border,
                   backgroundColor: loading ? '#f0f0f0' : 'white',
                   opacity: loading ? 0.7 : 1

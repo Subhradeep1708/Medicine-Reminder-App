@@ -1,19 +1,23 @@
 import * as React from 'react'
 import { Alert, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View, ScrollView } from 'react-native'
-import { useSignUp, useOAuth } from '@clerk/clerk-expo'
+import { useSignUp } from '@clerk/expo/legacy';
 import { Link, useRouter } from 'expo-router'
 import { COLORS } from "@/constants/color";
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from 'react-native-paper';
-import * as WebBrowser from 'expo-web-browser'
+import * as WebBrowser from 'expo-web-browser';
+import { useSSO } from '@clerk/expo';
+import * as AuthSession from 'expo-auth-session';
 
 // Complete the OAuth flow
 WebBrowser.maybeCompleteAuthSession()
 
 export default function SignUpScreen() {
     const { isLoaded, signUp, setActive } = useSignUp()
-    const { startOAuthFlow } = useOAuth({ strategy: 'oauth_google' })
+    // const { startOAuthFlow } = useOAuth({ strategy: 'oauth_google' })
+    const { startSSOFlow } = useSSO()
+
     const router = useRouter()
 
     const [email, setEmail] = React.useState('')
@@ -55,23 +59,56 @@ export default function SignUpScreen() {
     }
 
     // Handle Google OAuth sign-up
+    // const onGoogleSignUp = React.useCallback(async () => {
+    //     try {
+    //         setLoading(true)
+    //         const { createdSessionId, setActive } = await startOAuthFlow()
+
+    //         if (createdSessionId) {
+    //             setActive({ session: createdSessionId })
+    //         } else {
+    //             // Use signIn or signUp for next steps such as MFA
+    //         }
+    //     } catch (err) {
+    //         console.error('OAuth error', err)
+    //         Alert.alert('Sign up failed', 'Please try again')
+    //     } finally {
+    //         setLoading(false)
+    //     }
+    // }, [startOAuthFlow])
     const onGoogleSignUp = React.useCallback(async () => {
         try {
-            setLoading(true)
-            const { createdSessionId, setActive } = await startOAuthFlow()
+            setLoading(true);
 
-            if (createdSessionId) {
-                setActive({ session: createdSessionId })
+            const redirectUrl = AuthSession.makeRedirectUri({
+                scheme: 'test',
+                path: '/sso-callback',
+            });
+
+            console.log('Clerk SSO redirect URL:', redirectUrl);
+
+            const { createdSessionId, setActive, signIn, signUp } =
+                await startSSOFlow({
+                    strategy: 'oauth_google',
+                    redirectUrl,
+                });
+
+            if (createdSessionId && setActive) {
+                await setActive({ session: createdSessionId });
+                router.replace('/');
             } else {
-                // Use signIn or signUp for next steps such as MFA
+                console.log('SSO requires additional steps:', {
+                    signInStatus: signIn?.status,
+                    signUpStatus: signUp?.status,
+                });
             }
         } catch (err) {
-            console.error('OAuth error', err)
-            Alert.alert('Sign up failed', 'Please try again')
+            console.error('Google sign-up error:', err);
+            Alert.alert('Sign up failed', 'Please try again');
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }, [startOAuthFlow])
+    }, [startSSOFlow, router]);
 
     // Handle submission of verification form
     const onVerifyPress = async () => {
@@ -101,7 +138,7 @@ export default function SignUpScreen() {
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                 keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
-                style={{ flex: 1, backgroundColor: COLORS.background ,paddingTop: 20}}
+                style={{ flex: 1, backgroundColor: COLORS.background, paddingTop: 20 }}
             >
                 <ScrollView>
                     <View>
@@ -241,7 +278,7 @@ export default function SignUpScreen() {
                                 onPress={onGoogleSignUp}
                                 disabled={loading}
                                 className="flex-row items-center justify-center border-2 rounded-3xl p-4 mb-4"
-                                style={{ 
+                                style={{
                                     borderColor: COLORS.border,
                                     backgroundColor: loading ? '#f0f0f0' : 'white',
                                     opacity: loading ? 0.7 : 1

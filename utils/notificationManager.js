@@ -7,6 +7,7 @@ import {
 import { Platform, Alert } from 'react-native';
 import useMedicineStore from '@/store/medicineStore';
 import { nanoid } from 'nanoid/non-secure';
+import Constants from 'expo-constants';
 
 // Configure notification handler
 Notifications.setNotificationHandler({
