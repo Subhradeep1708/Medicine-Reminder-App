@@ -1,21 +1,22 @@
-import { ScrollView, Text, View, TouchableOpacity } from "react-native";
-import "../../../global.css"
-import CircularProgressBar from '@/components/CircularProgressBar'
+import { ScrollView, Text, View, TouchableOpacity, Alert } from "react-native";
+import "../../../global.css";
+import CircularProgressBar from '@/components/CircularProgressBar';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from "@/constants/color";
 import QuickActionCard from "@/components/QuickActionCard";
 import MedicineComponent from "@/components/MedicineComponent";
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useNavigation } from 'expo-router';
 import DrawerButton from "@/components/DrawerButton";
 import useMedicineStore from "@/store/medicineStore";
 import { useContext, useState } from "react";
-import { ThemeContext } from "../../../utils/themeContext"; // make sure path is correct
+import { ThemeContext } from "../../../utils/themeContext";
 import NotificationModal from "@/components/NotificationModal";
 
+import {
+  requestNotificationPermissionsV2,
+  scheduleTestNotificationV2,
+} from "@/utils/notificationsV2";
+
 const Home = () => {
-  const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
   const { isDark } = useContext(ThemeContext);
 
   const medicines = useMedicineStore((state) => state.medicines);
@@ -23,33 +24,70 @@ const Home = () => {
   const notifications = useMedicineStore((state) => state.notifications);
 
   const [notificationModalVisible, setNotificationModalVisible] = useState(false);
+  const [testingNotification, setTestingNotification] = useState(false);
 
-  // Count unread notifications
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  // Dynamic colors based on theme
   const bgColor = isDark ? "#121212" : COLORS.background;
   const textColor = isDark ? "#fff" : "#141414";
   const cardBgColor = isDark ? "#1e1e1e" : "#f0f0f0";
-  const topSectionBg = isDark ? "#1f451f" : "#16a34a"; // dark green variant
+  const topSectionBg = isDark ? "#1f451f" : "#16a34a";
 
   const totalDoses = medicines.length;
   const currentDoses = medicines.filter((med) => med.isTaken).length;
 
+  // Temporary local notification test
+  const handleTestNotification = async () => {
+    if (testingNotification) return;
+
+    try {
+      setTestingNotification(true);
+
+      const hasPermission = await requestNotificationPermissionsV2();
+
+      if (!hasPermission) {
+        Alert.alert(
+          "Permission Required",
+          "Please enable notification permission for RemindRx."
+        );
+        return;
+      }
+
+      const notificationId = await scheduleTestNotificationV2();
+
+      if (notificationId) {
+        Alert.alert(
+          "Notification Scheduled",
+          "A test notification should appear in approximately 5 seconds."
+        );
+      } else {
+        Alert.alert(
+          "Scheduling Failed",
+          "Check the Metro terminal logs for the error."
+        );
+      }
+    } catch (error) {
+      console.error("[Home] Notification test failed:", error);
+      Alert.alert("Error", "Something went wrong while testing notifications.");
+    } finally {
+      setTestingNotification(false);
+    }
+  };
+
   return (
     <ScrollView
-      style={{
-        backgroundColor: bgColor,
-      }}
+      style={{ backgroundColor: bgColor }}
       contentContainerStyle={{ paddingBottom: 98 }}
       showsVerticalScrollIndicator={false}
     >
-
       {/* Top Circular Progress Bar */}
       <View className="flex-1 items-center p-2 rounded-b-[37] pt-6" style={{ backgroundColor: topSectionBg }}>
-        <View className=" w-full flex-row items-center justify-between p-4 " >
+        <View className="w-full flex-row items-center justify-between p-4">
           <DrawerButton />
-          <Text className="font-spaceBold text-2xl" style={{ color: "#fff" }}>Daily Progress</Text>
+          <Text className="font-spaceBold text-2xl" style={{ color: "#fff" }}>
+            Daily Progress
+          </Text>
+
           <TouchableOpacity
             onPress={() => setNotificationModalVisible(true)}
             className="rounded-lg"
@@ -62,6 +100,7 @@ const Home = () => {
             }}
           >
             <Ionicons name="notifications-outline" size={27} color={"white"} />
+
             {unreadCount > 0 && (
               <View style={{
                 position: 'absolute',
@@ -82,6 +121,7 @@ const Home = () => {
             )}
           </TouchableOpacity>
         </View>
+
         <CircularProgressBar
           currentDoses={currentDoses}
           totalDoses={totalDoses}
@@ -95,19 +135,21 @@ const Home = () => {
       />
 
       {/* Quick Action Section */}
-      <Text className="mt-6 font-spaceBold text-2xl p-4" style={{ color: textColor }}>Quick Actions</Text>
+      <Text className="mt-6 font-spaceBold text-2xl p-4" style={{ color: textColor }}>
+        Quick Actions
+      </Text>
 
       <ScrollView
         horizontal={true}
         showsHorizontalScrollIndicator={false}
-        className="space-x-2 px-2 "
+        className="space-x-2 px-2"
       >
         <QuickActionCard
           iconName={'add-circle-outline'}
           text={`Add\nMedication`}
           route={'/(drawer)/addMedication'}
           iconBg="bg-blue-500"
-          darkMode={isDark} // pass dark mode prop
+          darkMode={isDark}
         />
         <QuickActionCard
           iconName={'calendar-outline'}
@@ -131,24 +173,24 @@ const Home = () => {
         />
       </ScrollView>
 
+
       <Text className="mt-6 font-spaceBold text-2xl p-4" style={{ color: textColor }}>
         Today&apos;s Schedule
       </Text>
 
-      {medicines.length > 0 && medicines.slice().reverse().map((med) =>
-      (<MedicineComponent
-        key={med.id}
-        name={med.name}
-        dose={med.dose}
-        time={med.time.join(' & ')}
-        isTaken={med.isTaken}
-        onToggle={() => toggleTaken(med.id)}
-        darkMode={isDark} // pass dark mode prop
-      />)
-      )}
-
+      {medicines.length > 0 && medicines.slice().reverse().map((med) => (
+        <MedicineComponent
+          key={med.id}
+          name={med.name}
+          dose={med.dose}
+          time={med.time.join(' & ')}
+          isTaken={med.isTaken}
+          onToggle={() => toggleTaken(med.id)}
+          darkMode={isDark}
+        />
+      ))}
     </ScrollView>
   );
-}
+};
 
 export default Home;

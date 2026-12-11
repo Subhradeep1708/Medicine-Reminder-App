@@ -1,13 +1,14 @@
 // utils/notificationManager.js
 import * as Notifications from 'expo-notifications';
 import {
-  AndroidImportance,
-  AndroidNotificationVisibility,
+  AndroidImportance
 } from 'expo-notifications';
-import { Platform, Alert } from 'react-native';
+import { Platform } from 'react-native';
 import useMedicineStore from '@/store/medicineStore';
 import { nanoid } from 'nanoid/non-secure';
 import Constants from 'expo-constants';
+
+let medicineChannelCreated = false;
 
 // Configure notification handler
 Notifications.setNotificationHandler({
@@ -23,58 +24,6 @@ Notifications.setNotificationHandler({
 /**
  * Request notification permissions with retry logic
  */
-// export async function requestNotificationPermissions() {
-//   try {
-//     const { status: existingStatus } = await Notifications.getPermissionsAsync();
-//     let finalStatus = existingStatus;
-
-//     if (existingStatus !== 'granted') {
-//       const { status } = await Notifications.requestPermissionsAsync();
-//       finalStatus = status;
-//     }
-
-//     if (finalStatus !== 'granted') {
-//       console.warn('Notification permission not granted');
-      
-//       // Show user-friendly alert
-//       if (Platform.OS === 'android') {
-//         Alert.alert(
-//           'Permission Required',
-//           'Please enable notifications in your device settings to receive medication reminders.',
-//           [
-//             { text: 'Later', style: 'cancel' },
-//             { text: 'Settings', onPress: () => Notifications.openSettingsAsync?.() }
-//           ]
-//         );
-//       }
-      
-//       return false;
-//     }
-
-//     if (Platform.OS === 'android') {
-//       try {
-//         await Notifications.setNotificationChannelAsync('medicine-reminders', {
-//           name: 'Medicine Reminders',
-//           importance: Notifications.AndroidImportance.MAX,
-//           vibrationPattern: [0, 250, 250, 250],
-//           lightColor: '#16a34a',
-//           sound: 'default',
-//           enableVibrate: true,
-//           enableLights: true,
-//           lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-//         });
-//       } catch (channelError) {
-//         console.error('Error setting notification channel:', channelError);
-//         // Continue anyway as this is not critical
-//       }
-//     }
-
-//     return true;
-//   } catch (error) {
-//     console.error('Error requesting notification permissions:', error);
-//     return false;
-//   }
-// }
 
 
 
@@ -84,27 +33,22 @@ export async function requestNotificationPermissions() {
   }
 
   try {
-    // Configure Android notification channel first
-    // if (Platform.OS === 'android') {
-    //   await Notifications.setNotificationChannelAsync('medicine-reminders', {
-    //     name: 'Medicine Reminders',
-    //     importance: AndroidImportance.MAX,
-    //     vibrationPattern: [0, 250, 250, 250],
-    //     lightColor: '#16a34a',
-    //     sound: 'default',
-    //     lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
-    //   });
-    // }
+    // Create Android notification channel only in native builds.
+
     if (Platform.OS === 'android') {
       try {
         await Notifications.setNotificationChannelAsync('medicine-reminders', {
           name: 'Medicine Reminders',
           importance: AndroidImportance.MAX,
         });
+
+        medicineChannelCreated = true;
       } catch (error) {
-        console.warn('Notification channel creation failed (expected in some Expo Go Android builds):', error);
+        medicineChannelCreated = false;
+        console.warn('Notification channel creation unavailable:', error);
       }
     }
+
     const { status: existingStatus } =
       await Notifications.getPermissionsAsync();
 
@@ -117,27 +61,6 @@ export async function requestNotificationPermissions() {
 
     if (finalStatus !== 'granted') {
       console.warn('Notification permission not granted');
-
-      if (Platform.OS === 'android') {
-        Alert.alert(
-          'Permission Required',
-          'Please enable notifications in your device settings to receive medication reminders.',
-          [
-            { text: 'Later', style: 'cancel' },
-            {
-              text: 'Settings',
-              onPress: () => {
-                // Let the user enable notifications through device settings.
-                Alert.alert(
-                  'Enable Notifications',
-                  'Please open your device settings and enable notifications for this app.'
-                );
-              },
-            },
-          ]
-        );
-      }
-
       return false;
     }
 
@@ -162,7 +85,7 @@ export async function scheduleMedicineNotifications(medicine) {
     const notificationIds = [];
     const startDate = new Date(medicine.startDate);
     const today = new Date();
-    
+
     // Ensure start date is not in the past
     if (startDate < today) {
       startDate.setTime(today.getTime());
@@ -173,7 +96,7 @@ export async function scheduleMedicineNotifications(medicine) {
       // Parse time string (e.g., "09:00 AM")
       const [time, period] = timeString.split(' ');
       const [hours, minutes] = time.split(':').map(Number);
-      
+
       let hour24 = hours;
       if (period === 'PM' && hours !== 12) {
         hour24 = hours + 12;
@@ -188,16 +111,16 @@ export async function scheduleMedicineNotifications(medicine) {
         notificationDate.setHours(hour24, minutes, 0, 0);
 
         const now = new Date();
-        
+
         // Only schedule if the notification time is in the future
         if (notificationDate > now) {
           const trigger = notificationDate.getTime() - now.getTime();
-          
+
           const id = await Notifications.scheduleNotificationAsync({
             content: {
               title: '💊 Medicine Reminder',
               body: `Time to take ${medicine.name} (${medicine.dose})`,
-              data: { 
+              data: {
                 medicineId: medicine.id,
                 medicineName: medicine.name,
                 dose: medicine.dose,
@@ -209,7 +132,9 @@ export async function scheduleMedicineNotifications(medicine) {
             trigger: {
               type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
               seconds: Math.max(1, Math.floor(trigger / 1000)),
-              ...(Platform.OS === 'android' ? { channelId: 'medicine-reminders' } : {}),
+              ...(Platform.OS === 'android' && medicineChannelCreated
+                ? { channelId: 'medicine-reminders' }
+                : {}),
             },
           });
 
@@ -273,7 +198,7 @@ export function setupNotificationListeners() {
   // Listener for when notification is received while app is foregrounded
   const receivedSubscription = Notifications.addNotificationReceivedListener(notification => {
     const { addNotification } = useMedicineStore.getState();
-    
+
     const notificationData = {
       id: nanoid(),
       title: notification.request.content.title,
@@ -282,7 +207,7 @@ export function setupNotificationListeners() {
       timestamp: new Date().toISOString(),
       read: false,
     };
-    
+
     addNotification(notificationData);
   });
 
@@ -290,7 +215,7 @@ export function setupNotificationListeners() {
   const responseSubscription = Notifications.addNotificationResponseReceivedListener(response => {
     const { addNotification } = useMedicineStore.getState();
     const notification = response.notification;
-    
+
     const notificationData = {
       id: nanoid(),
       title: notification.request.content.title,
@@ -300,7 +225,7 @@ export function setupNotificationListeners() {
       read: false,
       interacted: true,
     };
-    
+
     addNotification(notificationData);
   });
 

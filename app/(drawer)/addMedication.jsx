@@ -10,7 +10,7 @@ import { Switch } from 'react-native-paper'
 import { nanoid } from 'nanoid/non-secure'
 import useMedicineStore from '@/store/medicineStore'
 import { ThemeContext } from '../../utils/themeContext' // import your ThemeContext
-import { scheduleMedicineNotifications } from '@/utils/notificationManager'
+import { scheduleMedicineNotificationsV2 } from '@/utils/notificationsV2';
 
 const MedicationScreen = () => {
     const { addMedicine } = useMedicineStore();
@@ -77,7 +77,7 @@ const MedicationScreen = () => {
         // Schedule notifications if reminders are enabled
         if (isReminderSwitchOn) {
             try {
-                const notificationIds = await scheduleMedicineNotifications(newMedicine);
+                const notificationIds = await scheduleMedicineNotificationsV2(newMedicine);
                 newMedicine.notificationIds = notificationIds;
 
                 if (notificationIds.length > 0) {

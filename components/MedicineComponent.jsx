@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity } from 'react-native';
-import React, { useContext } from 'react';
+import { useContext } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import PropTypes from 'prop-types';
 import { ThemeContext } from '../utils/themeContext'; // import global ThemeContext
