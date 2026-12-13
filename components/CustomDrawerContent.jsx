@@ -81,21 +81,21 @@ export default function CustomDrawerContent(props) {
         label="About"
         focused={isActive('about')}
         icon={({ size }) => <Ionicons name="information-circle-outline" size={size} color={iconColor} />}
-        onPress={() => props.navigation.navigate('about')}
+        onPress={() => router.push('/about')}
         labelStyle={{ color: textColor }}
       />
       <DrawerItem
         label="Help"
         focused={isActive('help')}
         icon={({ size }) => <Ionicons name="help-circle-outline" size={size} color={iconColor} />}
-        onPress={() => props.navigation.navigate('help')}
+        onPress={() => router.push('/help')}
         labelStyle={{ color: textColor }}
       />
       <DrawerItem
         label="Settings"
         focused={isActive('settings')}
         icon={({ size }) => <Ionicons name="settings-outline" size={size} color={iconColor} />}
-        onPress={() => props.navigation.navigate('settings')}
+        onPress={() => router.push('/settings')}
         labelStyle={{ color: textColor }}
       />
 

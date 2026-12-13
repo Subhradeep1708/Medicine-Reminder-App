@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import  { useState, useEffect } from 'react';
 import {
     View,
     Text,
@@ -14,6 +14,37 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router'; // Import the router object
 import { sendTestNotification } from '@/utils/testNotification';
 import { getAllScheduledNotifications } from '@/utils/notificationManager';
+import useMedicineStore from '../../store/medicineStore';
+
+
+const SettingItem = ({ icon, title, subtitle, rightComponent, onPress }) => (
+    <TouchableOpacity
+        style={styles.settingItem}
+        onPress={onPress}
+        activeOpacity={onPress ? 0.7 : 1}
+    >
+        <View style={styles.settingLeft}>
+            <Ionicons
+                name={icon}
+                size={24}
+                color="#2E7D32"
+                style={styles.settingIcon}
+            />
+            <View style={styles.settingText}>
+                <Text style={styles.settingTitle}>{title}</Text>
+                {subtitle && (
+                    <Text style={styles.settingSubtitle}>{subtitle}</Text>
+                )}
+            </View>
+        </View>
+        {rightComponent}
+    </TouchableOpacity>
+);
+
+const SectionHeader = ({ title }) => (
+    <Text style={styles.sectionHeader}>{title}</Text>
+);
+
 
 const SettingsScreen = () => {
     const [settings, setSettings] = useState({
@@ -29,24 +60,49 @@ const SettingsScreen = () => {
     const [loading, setLoading] = useState(true);
 
     // Load settings from AsyncStorage
+    // useEffect(() => {
+    //     loadSettings();
+    // }, []);
+
+    // const loadSettings = async () => {
+    //     try {
+    //         const savedSettings = await AsyncStorage.getItem('appSettings');
+    //         if (savedSettings) {
+    //             setSettings(JSON.parse(savedSettings));
+    //         }
+    //         setLoading(false);
+    //     } catch (error) {
+    //         console.error('Error loading settings:', error);
+    //         setLoading(false);
+    //     }
+    // };
+
+    // Save settings to AsyncStorage
+   
+
     useEffect(() => {
+        const loadSettings = async () => {
+            try {
+                const savedSettings = await AsyncStorage.getItem('appSettings');
+
+                if (savedSettings) {
+                    setSettings((previousSettings) => ({
+                        ...previousSettings,
+                        ...JSON.parse(savedSettings),
+                    }));
+                }
+            } catch (error) {
+                console.error('Error loading settings:', error);
+                Alert.alert('Error', 'Failed to load settings.');
+            } finally {
+                setLoading(false);
+            }
+        };
+
         loadSettings();
     }, []);
 
-    const loadSettings = async () => {
-        try {
-            const savedSettings = await AsyncStorage.getItem('appSettings');
-            if (savedSettings) {
-                setSettings(JSON.parse(savedSettings));
-            }
-            setLoading(false);
-        } catch (error) {
-            console.error('Error loading settings:', error);
-            setLoading(false);
-        }
-    };
 
-    // Save settings to AsyncStorage
     const saveSettings = async (newSettings) => {
         try {
             await AsyncStorage.setItem('appSettings', JSON.stringify(newSettings));
@@ -86,6 +142,30 @@ const SettingsScreen = () => {
         saveSettings(newSettings);
     };
 
+    // const clearAllData = () => {
+    //     Alert.alert(
+    //         'Clear All Data',
+    //         'Are you sure you want to clear all medication data? This action cannot be undone.',
+    //         [
+    //             { text: 'Cancel', style: 'cancel' },
+    //             {
+    //                 text: 'Clear',
+    //                 style: 'destructive',
+    //                 onPress: async () => {
+    //                     try {
+    //                         await AsyncStorage.removeItem('medications');
+    //                         Alert.alert('Success', 'All medication data has been cleared');
+    //                     } catch (error) {
+    //                         Alert.alert('Error', 'Failed to clear data');
+    //                     }
+    //                 },
+    //             },
+    //         ]
+    //     );
+    // };
+
+    const clearAll = useMedicineStore((state) => state.clearAll);
+
     const clearAllData = () => {
         Alert.alert(
             'Clear All Data',
@@ -95,12 +175,16 @@ const SettingsScreen = () => {
                 {
                     text: 'Clear',
                     style: 'destructive',
-                    onPress: async () => {
+                    onPress: () => {
                         try {
-                            await AsyncStorage.removeItem('medications');
-                            Alert.alert('Success', 'All medication data has been cleared');
+                            clearAll();
+                            Alert.alert(
+                                'Success',
+                                'All medication data has been cleared.'
+                            );
                         } catch (error) {
-                            Alert.alert('Error', 'Failed to clear data');
+                            console.error('Error clearing medications:', error);
+                            Alert.alert('Error', 'Failed to clear medication data.');
                         }
                     },
                 },
@@ -153,22 +237,7 @@ const SettingsScreen = () => {
         );
     };
 
-    const SettingItem = ({ icon, title, subtitle, rightComponent, onPress }) => (
-        <TouchableOpacity style={styles.settingItem} onPress={onPress}>
-            <View style={styles.settingLeft}>
-                <Ionicons name={icon} size={24} color="#2E7D32" style={styles.settingIcon} />
-                <View style={styles.settingText}>
-                    <Text style={styles.settingTitle}>{title}</Text>
-                    {subtitle && <Text style={styles.settingSubtitle}>{subtitle}</Text>}
-                </View>
-            </View>
-            {rightComponent}
-        </TouchableOpacity>
-    );
-
-    const SectionHeader = ({ title }) => (
-        <Text style={styles.sectionHeader}>{title}</Text>
-    );
+   
 
     if (loading) {
         return (

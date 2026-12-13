@@ -24,7 +24,9 @@ const Calendar = () => {
             style={{ backgroundColor: isDark ? '#2c2c2c' : '#ffffff' }}
             onPress={() => router.back()}
           >
-            <MaterialIcons name="arrow-back-ios" size={25} color={iconColor} />
+            <View className='ml-3 flex items-center justify-center '>
+              <MaterialIcons name="arrow-back-ios" size={25} color={iconColor} />
+            </View>
           </TouchableOpacity>
           <Text className="flex-1 font-spaceBold text-2xl pl-6" style={{ color: textColor }}>
             Medication Schedule
